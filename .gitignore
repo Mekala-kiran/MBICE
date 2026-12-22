@@ -1,0 +1,9 @@
+bin/*
+!bin/.gitkeep
+data/*
+!data/README.md
+logs/
+__pycache__/
+*.pyc
+run_log*.txt
+results/*backup*
