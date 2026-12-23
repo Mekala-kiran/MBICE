@@ -18,7 +18,7 @@ Given a signed graph and an integer ℓ ≥ 1, **MBICE** reports every maximal b
 | `engine` | ablation variants: ABIC's search in the same engine, with / without screening; pivot search without screening | `MCE=abicb`, `MCE=abicb LAZY=1`, `MCE=tomiso` |
 | `gstats` | dataset statistics (Table of datasets) | `bin/gstats <graph>` |
 
-Every program prints the number of ℓ-isolated maximal balanced cliques (`l=<l> isolated=<count>`), the search time (graph loading excluded), the peak memory, and an order-independent hash of the output, so the outputs of different methods can be compared. Set `LIST=<file>` to write the cliques themselves.
+Every program prints the number of ℓ-isolated maximal balanced cliques (`l=<l> isolated=<count>`), the search time (reading the graph and the linear-time preprocessing excluded), the peak memory, and an order-independent hash of the output, so the outputs of different methods can be compared. Set `LIST=<file>` to write the cliques themselves.
 
 All programs are single-threaded, standard C++17, and need no external library.
 
@@ -46,6 +46,13 @@ Python 3.8+ (standard library only). Put the dataset files in `data/` (see `data
     python run_windows.py                # all 12 datasets x 11 values of l x 5 runs, resumable
     python analyze_windows.py            # results/FINAL_table.csv and results/summary.md
     python run_ablation.py               # ablation (Section VII-E), results/ablation_runs.csv
+    python rerun_reps.py                 # extra repetitions: EP l=250 (10x), LIB l=1,20 (5x), results/rerun_reps.csv
+
+Additional studies (Linux or Windows, same `bin/` and `data/`):
+
+    python scripts/bruteforce_validator.py 1500   # independent brute-force check on small random signed graphs (Section VII-A)
+    python scripts/run_pruning_components.py      # pruning components, node and anchor counts (Section VII-F)
+    python scripts/answer_statistics.py           # size and faction statistics of the answers (Table "answers")
 
 `run_windows.py` runs ℓ ∈ {1, 5, 10, 20, 30, 40, 50, 100, 150, 200, 250}, three repetitions per run (one on Libimseti), with a time limit of 7,200 s, and checks that all methods report the same count and output hash.
 
@@ -54,8 +61,16 @@ Python 3.8+ (standard library only). Put the dataset files in `data/` (see `data
 - `windows_runs.csv`: every run of the main experiments (1,860 runs): dataset, ℓ, method, repetition, status, search time, number of isolated cliques, output hash, peak memory.
 - `FINAL_table.csv`: one row per (dataset, ℓ) with median times, speed-ups and the agreement check, as used in the paper.
 - `ablation_runs.csv`: the ablation runs.
+- `rerun_reps.csv`: the repeated runs on EP (ℓ = 250, 10 repetitions) and LIB (ℓ = 1 and 20, 5 repetitions).
 
-Machine: Intel Celeron N4500 (2 cores, 1.10 GHz), 16 GB RAM, Windows 11 Pro.
+These four files come from the main machine: Intel Celeron N4500 (2 cores, 1.10 GHz), 16 GB RAM, Windows 11 Pro.
+
+The following files come from a second machine (Linux cloud container, 2 virtual cores, GCC `-O2`). Their node, anchor and answer counts do not depend on the machine; their times are not comparable with the main machine:
+
+- `pruning_components_runs.csv`: 12 datasets × ℓ ∈ {1, 10, 50, 250} × 7 variants (336 runs), with search nodes, feasible and screened anchors, and output hashes.
+- `answer_statistics.jsonl`: per dataset and ℓ, the number of answers, their size distribution and their faction sizes.
+- `repeated_timings_cloud.csv`: 10 repetitions of EP at ℓ = 250 (ABIC++ and TOMITA-F).
+- `bruteforce_validation.log`: summary of the brute-force validation (1,491 graphs, 5,964 instances, 0 errors).
 
 ## Citation
 
